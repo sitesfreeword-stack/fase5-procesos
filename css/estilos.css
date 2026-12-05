@@ -2,3 +2,4 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.thread path{stroke-dashoffset:0!important}.reveal{opacity:1;transform:none}}
 
 .reflection-pages{max-width:680px;margin:0 auto}.reflection-photo{max-width:none;min-height:0;margin:32px 0 40px}.reflection-photo img{cursor:zoom-in}.reflection-photo figcaption{text-align:center}.reflection-photo[hidden]{display:none}@media(max-width:650px){.reflection-pages{width:100%}.reflection-photo{margin:26px 0 34px}}
+.video-fallback{margin-top:10px;font:13px/1.5 var(--mono)}

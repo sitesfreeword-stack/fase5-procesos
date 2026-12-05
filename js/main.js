@@ -78,13 +78,23 @@ updateCurve();
 
 const videoMount = document.getElementById("videoMount");
 if (VIDEO_ID && videoMount) {
-  const frame = document.createElement("iframe");
-  frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO_ID)}`;
-  frame.title = "Video: Foco, Pulso y Mente";
-  frame.loading = "lazy";
-  frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  frame.allowFullscreen = true;
-  videoMount.replaceChildren(frame);
+  if (location.protocol === "file:" || location.origin === "null") {
+    const note = document.createElement("p");
+    note.className = "placeholder";
+    note.textContent = "Para reproducir el video incrustado, abre el sitio desde GitHub Pages. También puedes verlo directamente en YouTube.";
+    videoMount.replaceChildren(note);
+  } else {
+    const embedUrl = new URL(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO_ID)}`);
+    embedUrl.searchParams.set("origin", location.origin);
+    const frame = document.createElement("iframe");
+    frame.src = embedUrl.href;
+    frame.title = "Video: Foco, Pulso y Mente";
+    frame.loading = "eager";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    videoMount.replaceChildren(frame);
+  }
 }
 
 const reflectionImages = [...document.querySelectorAll(".reflection-photo img")];
