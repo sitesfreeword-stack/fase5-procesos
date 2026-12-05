@@ -3,3 +3,4 @@
 
 .reflection-pages{max-width:680px;margin:0 auto}.reflection-photo{max-width:none;min-height:0;margin:32px 0 40px}.reflection-photo img{cursor:zoom-in}.reflection-photo figcaption{text-align:center}.reflection-photo[hidden]{display:none}@media(max-width:650px){.reflection-pages{width:100%}.reflection-photo{margin:26px 0 34px}}
 .video-fallback{margin-top:10px;font:13px/1.5 var(--mono)}
+.apa-figure .figure-number{font:700 15px/1.4 var(--serif);letter-spacing:0;margin:0 0 3px}.apa-figure .figure-title{font:italic 15px/1.45 var(--serif);letter-spacing:0;margin:0 0 10px}.apa-figure figcaption{font:15px/1.5 var(--serif);letter-spacing:0;padding-top:10px}
