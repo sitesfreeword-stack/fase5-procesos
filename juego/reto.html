@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reto: Foco, Pulso y Mente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root { --azul:#1F4E79; --nar:#C0612B; --verde:#2E7D5B; --gris:#1C1B19; --fondo:#F4F1EA; --serif:"Source Serif 4",Georgia,serif; --display:Fraunces,Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--serif); background:var(--fondo); color:var(--gris); font-size:17px; }
+  .wrap { max-width:720px; margin:0 auto; padding:20px; }
+  .card { background:#FFFDF8; border:1.5px solid var(--gris); border-radius:0; padding:26px; }
+  h1,h2 { font-family:var(--display); }
+  h1 { color:var(--azul); margin:0 0 6px; font-size:1.9rem; }
+  h2 { margin:0 0 10px; font-size:1.4rem; }
+  p { line-height:1.55; }
+  .tag { display:inline-block; padding:3px 10px; border:1.5px solid currentColor; color:var(--gris); font:500 .7rem var(--mono); margin-right:4px; }
+  .a { color:var(--azul); border-color:var(--azul); background:transparent; } .e { color:var(--nar); border-color:var(--nar); background:transparent; } .p { color:var(--verde); border-color:var(--verde); background:transparent; }
+  button { font:inherit; border:1px solid var(--gris); border-radius:0; padding:12px 18px; cursor:pointer; font-weight:600; min-height:44px; }
+  .btn { background:var(--azul); color:#fff; }
+  .btn:hover { filter:brightness(1.1); }
+  .colores { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px; }
+  .colores button { color:#fff; padding:16px 6px; }
+  .palabra { font-size:3.2rem; font-weight:800; text-align:center; margin:24px 0 6px; letter-spacing:2px; min-height:80px; }
+  .barra { height:8px; background:#e5e5e5; border-radius:6px; overflow:hidden; }
+  .barra div { height:100%; background:var(--nar); width:100%; transition:width .1s linear; }
+  .info { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; }
+  .opciones { display:grid; gap:10px; margin-top:14px; }
+  .opciones button { background:#eef3f8; color:var(--gris); text-align:left; }
+  .opciones button:hover { background:#dce8f3; }
+  .presion { animation: latido .6s infinite; }
+  @keyframes latido { 50% { box-shadow:0 0 0 6px rgba(192,97,43,.25); } }
+  .emojis { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+  .emojis button { background:#f1f1f1; font-size:1rem; }
+  .emojis button.sel { background:var(--nar); color:#fff; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; }
+  td, th { border-bottom:1px solid #e3e3e3; padding:8px; text-align:left; }
+  .nota { background:#fff8ec; border-left:4px solid var(--nar); padding:10px 14px; border-radius:6px; }
+  .oculto { display:none; }
+  @media(max-width:520px){.wrap{padding:10px}.card{padding:18px}.palabra{font-size:2.5rem;min-height:64px}.colores{gap:7px}.colores button{padding:12px 3px;font-size:.85rem}.emojis{gap:6px}.emojis button{padding:10px 8px;font-size:.9rem}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" id="app"></div></div>
+<script>
+const COLORES = [
+  { n:"ROJO", c:"#d62828" }, { n:"AZUL", c:"#1d4ed8" },
+  { n:"VERDE", c:"#2a9d3f" }, { n:"AMARILLO", c:"#e0a800" }
+];
+const EMOCIONALES = ["MIEDO","ERROR","PÁNICO","FRACASO","EXAMEN","PELIGRO","NERVIOS","CULPA"];
+const ACERTIJOS = [
+  { q:"Si 5 máquinas hacen 5 piezas en 5 minutos, ¿cuánto tardan 100 máquinas en hacer 100 piezas?",
+    o:["100 minutos","5 minutos","20 minutos","1 minuto"], r:1 },
+  { q:"Un bate y una pelota cuestan $1.100 en total. El bate cuesta $1.000 más que la pelota. ¿Cuánto cuesta la pelota?",
+    o:["$100","$50","$1.000","$10"], r:1 },
+  { q:"Todos los psicólogos de la clínica son amables. Laura es amable. ¿Qué se puede concluir con certeza?",
+    o:["Laura es psicóloga","Laura no es psicóloga","No se puede concluir que Laura sea psicóloga","Laura trabaja en la clínica"], r:2 },
+  { q:"María es más alta que Ana. Ana es más alta que Sofía. ¿Quién es la más baja?",
+    o:["María","Ana","Sofía","No se sabe"], r:2 }
+];
+const app = document.getElementById("app");
+const R = { n1:{ok:0,tot:0,t:0}, n2:{ok:0,tot:0,t:0,tarde:0}, n3:{ok:0,tot:0,t:0}, emo:{} };
+let timer = null;
+
+function inicio(){
+  app.innerHTML = `
+    <h1>Reto: Foco, Pulso y Mente</h1>
+    <p><span class="tag a">Atención</span><span class="tag e">Emoción</span><span class="tag p">Pensamiento</span></p>
+    <p><b>Objetivo:</b> vivir en carne propia cómo la atención, la emoción y el pensamiento trabajan juntos
+    (y a veces se estorban) cuando resolvemos una tarea.</p>
+    <p><b>Reglas:</b></p>
+    <ol>
+      <li><b>Nivel 1 – Calma:</b> aparece una palabra de color. Toca el botón del <u>color de la tinta</u>, no lo que dice la palabra. Sin límite de tiempo.</li>
+      <li><b>Nivel 2 – Presión:</b> lo mismo, pero con palabras cargadas de emoción y solo <b>2,5 segundos</b> por palabra.</li>
+      <li><b>Nivel 3 – Piensa:</b> resuelve 4 acertijos con un reloj corriendo. Lee bien: algunos tienen trampa.</li>
+      <li>Después de cada nivel cuentas cómo te sentiste. Al final ves tus resultados y qué procesos usaste.</li>
+    </ol>
+    <p>Dura unos 5 minutos. Juega solo, sin ayuda.</p>
+    <button class="btn" onclick="nivelColor(1)">Empezar</button>`;
+}
+
+function nivelColor(nivel){
+  const total = 10; let i = 0; const r = nivel===1 ? R.n1 : R.n2;
+  const t0 = Date.now();
+  function siguiente(){
+    clearInterval(timer);
+    if(i >= total){ r.t = (Date.now()-t0)/1000; return pregunta(nivel); }
+    const tinta = COLORES[Math.floor(Math.random()*4)];
+    let texto;
+    if(nivel===1){
+      const otros = COLORES.filter(c=>c!==tinta);
+      texto = (Math.random()<.7 ? otros[Math.floor(Math.random()*3)] : tinta).n;
+    } else {
+      texto = Math.random()<.5 ? EMOCIONALES[Math.floor(Math.random()*EMOCIONALES.length)]
+                               : COLORES.filter(c=>c!==tinta)[Math.floor(Math.random()*3)].n;
+    }
+    i++; r.tot++;
+    app.innerHTML = `
+      <div class="info"><span><b>Nivel ${nivel} – ${nivel===1?"Calma":"Presión"}</b></span><span>${i} / ${total}</span></div>
+      ${nivel===2?'<div class="barra"><div id="b"></div></div>':''}
+      <div class="palabra" style="color:${tinta.c}">${texto}</div>
+      <p style="text-align:center">¿De qué color es la <b>tinta</b>?</p>
+      <div class="colores ${nivel===2?'presion':''}">
+        ${COLORES.map(c=>`<button style="background:${c.c}" data-c="${c.n}">${c.n}</button>`).join("")}
+      </div>`;
+    app.querySelectorAll(".colores button").forEach(b=>b.onclick=()=>{ if(b.dataset.c===tinta.n) r.ok++; siguiente(); });
+    if(nivel===2){
+      const lim = 2500, ini = Date.now();
+      timer = setInterval(()=>{
+        const pas = Date.now()-ini, bar = document.getElementById("b");
+        if(bar) bar.style.width = Math.max(0,100-pas/lim*100)+"%";
+        if(pas>=lim){ r.tarde++; siguiente(); }
+      },50);
+    }
+  }
+  siguiente();
+}
+
+function nivelPensar(){
+  let i = 0; const t0 = Date.now(); const lim = 60;
+  function reloj(){
+    const s = Math.max(0, lim - Math.floor((Date.now()-t0)/1000));
+    const el = document.getElementById("reloj"); if(el) el.textContent = s+" s";
+    if(s<=0){ clearInterval(timer); R.n3.t = lim; pregunta(3); }
+  }
+  function mostrar(){
+    if(i >= ACERTIJOS.length){ clearInterval(timer); R.n3.t = (Date.now()-t0)/1000; return pregunta(3); }
+    const a = ACERTIJOS[i]; R.n3.tot++;
+    app.innerHTML = `
+      <div class="info"><span><b>Nivel 3 – Piensa</b> · ${i+1} / ${ACERTIJOS.length}</span><span>⏱ <b id="reloj">${lim} s</b> en total</span></div>
+      <h2>${a.q}</h2>
+      <div class="opciones">${a.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div>`;
+    reloj();
+    app.querySelectorAll(".opciones button").forEach(b=>b.onclick=()=>{ if(+b.dataset.k===a.r) R.n3.ok++; i++; mostrar(); });
+  }
+  timer = setInterval(reloj, 250);
+  mostrar();
+}
+
+function pregunta(nivel){
+  clearInterval(timer);
+  const ops = ["😌 Tranquilo","🙂 Concentrado","😬 Nervioso","😤 Frustrado","😵 Bloqueado"];
+  app.innerHTML = `
+    <h2>Pausa: ¿cómo te sentiste en el nivel ${nivel}?</h2>
+    <p>Elige la opción que más se parezca. No hay respuesta correcta.</p>
+    <div class="emojis">${ops.map(o=>`<button>${o}</button>`).join("")}</div>
+    <button class="btn oculto" id="seg">Seguir</button>`;
+  app.querySelectorAll(".emojis button").forEach(b=>b.onclick=()=>{
+    app.querySelectorAll(".emojis button").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel"); R.emo[nivel] = b.textContent;
+    document.getElementById("seg").classList.remove("oculto");
+  });
+  document.getElementById("seg").onclick = ()=> nivel===1 ? nivelColor(2) : nivel===2 ? nivelPensar() : final();
+}
+
+function final(){
+  const pct = r => r.tot ? Math.round(r.ok/r.tot*100) : 0;
+  app.innerHTML = `
+    <h1>Tus resultados</h1>
+    <table>
+      <tr><th>Nivel</th><th>Aciertos</th><th>Tiempo</th><th>Cómo te sentiste</th></tr>
+      <tr><td>1 – Calma</td><td>${R.n1.ok}/${R.n1.tot} (${pct(R.n1)}%)</td><td>${R.n1.t.toFixed(1)} s</td><td>${R.emo[1]||"-"}</td></tr>
+      <tr><td>2 – Presión</td><td>${R.n2.ok}/${R.n2.tot} (${pct(R.n2)}%)</td><td>${R.n2.tarde} sin responder</td><td>${R.emo[2]||"-"}</td></tr>
+      <tr><td>3 – Piensa</td><td>${R.n3.ok}/${ACERTIJOS.length}</td><td>${R.n3.t.toFixed(0)} s</td><td>${R.emo[3]||"-"}</td></tr>
+    </table>
+    <h2>¿Qué pasó en tu mente?</h2>
+    <p><span class="tag a">Atención</span> En el nivel 1 tuviste que frenar la lectura automática de la palabra y fijarte solo en la tinta.
+    Eso es atención selectiva y control: elegir un estímulo e ignorar otro que "grita" más fuerte.</p>
+    <p><span class="tag e">Emoción</span> En el nivel 2 las palabras como MIEDO o FRACASO y el reloj subieron la activación.
+    Si fallaste más o dejaste palabras sin responder, fue la emoción robándole recursos a la atención.
+    Si te fue mejor, la presión te despertó: un poco de activación ayuda, demasiada estorba.</p>
+    <p><span class="tag p">Pensamiento</span> En el nivel 3 los acertijos tenían una respuesta "obvia" que es falsa.
+    Para acertar tuviste que atender cada palabra, calmar la prisa y razonar despacio.
+    Ahí se ve que pensar bien depende de atender bien y de regular lo que sientes.</p>
+    <div class="nota"><b>Para reflexionar:</b> ¿En qué momento de tu vida diaria (un examen, una entrevista, una discusión)
+    te ha pasado lo mismo? ¿Qué podrías hacer para que la emoción te impulse en vez de bloquearte?</div>
+    <p style="margin-top:18px"><button class="btn" onclick="location.reload()">Jugar otra vez</button></p>`;
+}
+inicio();
+</script>
+</body>
+</html>
